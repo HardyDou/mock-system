@@ -1,10 +1,18 @@
 {
   "name": "vite-plugin-mock-system",
-  "version": "1.0.1",
-  "description": "A powerful Vite plugin for mock API with visual management interface",
+  "version": "1.0.3",
   "type": "module",
+  "description": "A powerful Vite plugin for mock API with visual management interface",
   "main": "dist/vite-plugin-mockSystem.js",
+  "module": "dist/esm/vite-plugin-mockSystem.js",
   "types": "dist/vite-plugin-mockSystem.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/vite-plugin-mockSystem.d.ts",
+      "import": "./dist/esm/vite-plugin-mockSystem.js",
+      "require": "./dist/vite-plugin-mockSystem.js"
+    }
+  },
   "files": [
     "dist",
     "src/mockSystem",
@@ -35,7 +43,9 @@
   "scripts": {
     "client:dev": "vite",
     "build": "tsc -b && vite build",
-    "build:plugin": "tsc --project tsconfig.plugin.json",
+    "build:plugin": "npm run build:plugin:cjs && npm run build:plugin:esm",
+    "build:plugin:cjs": "tsc --project tsconfig.plugin.json",
+    "build:plugin:esm": "tsc --project tsconfig.plugin.esm.json",
     "lint": "eslint .",
     "preview": "vite preview",
     "check": "tsc --noEmit",

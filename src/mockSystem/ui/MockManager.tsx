@@ -67,7 +67,7 @@ export const MockManager: React.FC<MockManagerProps> = ({ basePath = '/mock' }) 
       const params = values.params ? JSON.parse(values.params) : {};
       const method = selectedApi.method;
       let url = selectedApi.fullPath;
-      let requestOptions: RequestInit = {
+      const requestOptions: RequestInit = {
         method,
         headers: {
           'Content-Type': 'application/json',
