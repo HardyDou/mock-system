@@ -10,6 +10,7 @@ export function createViteMockPlugin(options: ViteMockOptions = {}): Plugin {
   const {
     configPath = './mock.yml',
     basePath = '/mock',
+    apiBasePath,
     watch = true,
     enable = true
   } = options;
@@ -28,7 +29,7 @@ export function createViteMockPlugin(options: ViteMockOptions = {}): Plugin {
 
       try {
         const resolvedConfigPath = path.resolve(process.cwd(), configPath);
-        await engine.loadConfig(resolvedConfigPath);
+        await engine.loadConfig(resolvedConfigPath, apiBasePath);
         isConfigLoaded = true;
 
         if (watch) {
@@ -54,7 +55,7 @@ export function createViteMockPlugin(options: ViteMockOptions = {}): Plugin {
       if (!isConfigLoaded) {
         try {
           const resolvedConfigPath = path.resolve(process.cwd(), configPath);
-          await engine.loadConfig(resolvedConfigPath);
+          await engine.loadConfig(resolvedConfigPath, apiBasePath);
           isConfigLoaded = true;
           
           if (watch) {
@@ -75,11 +76,17 @@ export function createViteMockPlugin(options: ViteMockOptions = {}): Plugin {
         // 处理 /mock/config 接口
         if (url === `${basePath}/config` && req.method === 'GET') {
           const config = engine.getConfig();
+          // 添加路径配置信息到返回的配置中
+          const configWithPaths = {
+            ...config,
+            basePath: basePath,
+            apiBasePath: apiBasePath || basePath
+          };
           res.setHeader('Content-Type', 'application/json');
           res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
           res.setHeader('Pragma', 'no-cache');
           res.setHeader('Expires', '0');
-          res.end(JSON.stringify(config));
+          res.end(JSON.stringify(configWithPaths));
           return;
         }
         

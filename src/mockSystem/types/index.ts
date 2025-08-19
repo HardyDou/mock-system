@@ -5,7 +5,6 @@
 // Mock 配置接口
 export interface MockConfig {
   enable: boolean;
-  basePath: string;
   modules: Record<string, MockModule>;
 }
 
@@ -40,6 +39,7 @@ export interface MockLog {
 export interface ViteMockOptions {
   configPath?: string;
   basePath?: string;
+  apiBasePath?: string;
   watch?: boolean;
   enable?: boolean;
 }

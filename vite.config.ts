@@ -25,10 +25,11 @@ export default defineConfig({
     }), 
     tsconfigPaths(),
     mockSystem({
-      configPath: './mock.yml',
-      basePath: '/mock',
-      watch: true,
-      enable: true
+      configPath: './mock-configs',       // 配置目录或单文件路径
+      basePath: '/mock',                  // 管理接口路径（/mock/config、/mock/logs 等）
+      apiBasePath: '/api',                // 业务接口路径（/api/user/profile 等）
+      watch: true,                        // 监听配置文件变化
+      enable: true                        // 启用 Mock 系统
     }),
   ],
   server: {

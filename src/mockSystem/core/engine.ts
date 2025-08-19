@@ -14,21 +14,31 @@ export class MockCoreEngine implements MockEngine {
   private routes: RouteInfo[] = [];
   private watcher: chokidar.FSWatcher | null = null;
   private configPath: string = '';
+  private apiBasePath?: string;
   private onConfigChange?: () => void;
 
   /**
-   * 加载配置文件
+   * 加载配置文件或目录
    */
-  async loadConfig(configPath: string): Promise<MockConfig> {
+  async loadConfig(configPath: string, apiBasePath?: string): Promise<MockConfig> {
     this.configPath = configPath;
+    this.apiBasePath = apiBasePath;
     
     try {
       if (!fs.existsSync(configPath)) {
-        throw new Error(`配置文件不存在: ${configPath}`);
+        throw new Error(`配置文件或目录不存在: ${configPath}`);
       }
 
-      const configContent = fs.readFileSync(configPath, 'utf8');
-      const config = yaml.load(configContent) as MockConfig;
+      const stats = fs.statSync(configPath);
+      let config: MockConfig;
+
+      if (stats.isDirectory()) {
+        // 目录模式：遍历所有 yml 文件并合并
+        config = await this.loadConfigFromDirectory(configPath);
+      } else {
+        // 单文件模式
+        config = await this.loadConfigFromFile(configPath);
+      }
       
       // 验证配置格式
       this.validateConfig(config);
@@ -45,7 +55,64 @@ export class MockCoreEngine implements MockEngine {
   }
 
   /**
-   * 监听配置文件变化
+   * 从单个文件加载配置
+   */
+  private async loadConfigFromFile(filePath: string): Promise<MockConfig> {
+    const configContent = fs.readFileSync(filePath, 'utf8');
+    return yaml.load(configContent) as MockConfig;
+  }
+
+  /**
+   * 从目录加载并合并配置
+   */
+  private async loadConfigFromDirectory(dirPath: string): Promise<MockConfig> {
+    const files = fs.readdirSync(dirPath)
+      .filter(file => file.endsWith('.yml') || file.endsWith('.yaml'))
+      .sort(); // 按文件名排序，确保加载顺序一致
+
+    if (files.length === 0) {
+      throw new Error(`目录 ${dirPath} 中没有找到 yml 配置文件`);
+    }
+
+    let mergedConfig: MockConfig | null = null;
+
+    for (const file of files) {
+      const filePath = path.join(dirPath, file);
+      const fileConfig = await this.loadConfigFromFile(filePath);
+
+      if (!mergedConfig) {
+        // 第一个文件作为基础配置
+        mergedConfig = { ...fileConfig };
+      } else {
+        // 合并后续文件的配置
+        mergedConfig = this.mergeConfigs(mergedConfig, fileConfig);
+      }
+    }
+
+    if (!mergedConfig) {
+      throw new Error('配置合并失败');
+    }
+
+    return mergedConfig;
+  }
+
+  /**
+   * 合并两个配置对象
+   */
+  private mergeConfigs(baseConfig: MockConfig, newConfig: MockConfig): MockConfig {
+    return {
+      // 全局配置以第一个文件为准
+      enable: baseConfig.enable,
+      // 合并模块配置
+      modules: {
+        ...baseConfig.modules,
+        ...newConfig.modules
+      }
+    };
+  }
+
+  /**
+   * 监听配置文件或目录变化
    */
   watchConfig(callback?: () => void): void {
     if (this.watcher) {
@@ -53,17 +120,50 @@ export class MockCoreEngine implements MockEngine {
     }
 
     this.onConfigChange = callback;
-    this.watcher = chokidar.watch(this.configPath);
     
-    this.watcher.on('change', async () => {
-      console.log(`[MockSystem] 配置文件变化，重新加载...`);
-      try {
-        await this.loadConfig(this.configPath);
-        this.onConfigChange?.();
-      } catch (error) {
-        console.error(`[MockSystem] 配置重新加载失败:`, error);
-      }
-    });
+    // 检查是文件还是目录
+    const stats = fs.statSync(this.configPath);
+    if (stats.isDirectory()) {
+      // 监听目录中的所有 yml 文件
+      this.watcher = chokidar.watch(path.join(this.configPath, '*.{yml,yaml}'));
+    } else {
+      // 监听单个文件
+      this.watcher = chokidar.watch(this.configPath);
+    }
+    
+    this.watcher.on('change', async (filePath) => {
+       console.log(`[MockSystem] 配置文件变化，重新加载... (${filePath})`);
+       try {
+         await this.loadConfig(this.configPath, this.apiBasePath);
+         this.onConfigChange?.();
+       } catch (error) {
+         console.error(`[MockSystem] 配置重新加载失败:`, error);
+       }
+     });
+
+    this.watcher.on('add', async (filePath) => {
+       if (stats.isDirectory() && (filePath.endsWith('.yml') || filePath.endsWith('.yaml'))) {
+         console.log(`[MockSystem] 新增配置文件，重新加载... (${filePath})`);
+         try {
+           await this.loadConfig(this.configPath, this.apiBasePath);
+           this.onConfigChange?.();
+         } catch (error) {
+           console.error(`[MockSystem] 配置重新加载失败:`, error);
+         }
+       }
+     });
+
+     this.watcher.on('unlink', async (filePath) => {
+       if (stats.isDirectory() && (filePath.endsWith('.yml') || filePath.endsWith('.yaml'))) {
+         console.log(`[MockSystem] 删除配置文件，重新加载... (${filePath})`);
+         try {
+           await this.loadConfig(this.configPath, this.apiBasePath);
+           this.onConfigChange?.();
+         } catch (error) {
+           console.error(`[MockSystem] 配置重新加载失败:`, error);
+         }
+       }
+     });
   }
 
   /**
@@ -139,10 +239,6 @@ export class MockCoreEngine implements MockEngine {
       throw new Error('enable 字段必须是布尔值');
     }
 
-    if (!config.basePath || typeof config.basePath !== 'string') {
-      throw new Error('basePath 字段必须是字符串');
-    }
-
     if (!config.modules || typeof config.modules !== 'object') {
       throw new Error('modules 字段必须是对象');
     }
@@ -214,6 +310,9 @@ export class MockCoreEngine implements MockEngine {
       return;
     }
 
+    // 使用传入的 apiBasePath，如果没有则使用默认的 /mock
+    const basePath = this.apiBasePath || '/mock';
+
     for (const [moduleName, module] of Object.entries(this.config.modules)) {
       if (!module.enable) {
         continue;
@@ -225,7 +324,7 @@ export class MockCoreEngine implements MockEngine {
         }
 
         const [method, path] = apiKey.split(' ');
-        const fullPath = `${this.config.basePath}${path}`;
+        const fullPath = `${basePath}${path}`;
 
         this.routes.push({
           method: method.toUpperCase(),

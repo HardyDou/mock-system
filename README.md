@@ -5,16 +5,18 @@
 [![npm version](https://badge.fury.io/js/vite-plugin-mock-system.svg)](https://badge.fury.io/js/vite-plugin-mock-system)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## ✨ 特性
+## ✨ 核心特性
 
-- 🔥 **单端口共用** - Mock API 与前端服务共用同一个端口
-- ⚙️ **配置驱动** - 所有接口定义集中在 `mock.yml` 文件中
-- 🔄 **动态加载** - 配置文件变更时自动热更新，无需重启服务
-- 🎨 **可视化管理** - 提供 `/mock` 页面进行接口管理和调试
-- 📊 **请求日志** - 完整的请求响应日志记录和性能监控
-- 🧩 **模块化设计** - 支持模块级、接口级启用开关
-- 🎯 **MockJS 支持** - 基于 MockJS 的强大数据生成能力
-- 🔧 **TypeScript 支持** - 完整的 TypeScript 类型定义
+- 🚀 **单端口共用** - Mock API 与前端服务共用同一端口，无需额外配置
+- 📝 **配置驱动** - 基于 YAML 配置文件，简单直观，易于维护
+- 🔥 **动态热更新** - 配置文件变更自动生效，无需重启服务
+- 📁 **配置目录支持** - 支持单文件或目录模式，每个模块独立配置文件
+- 🎯 **可视化管理** - 提供完整的 Web 管理界面，支持接口调试和日志查看
+- 🛣️ **双路径系统** - 支持管理接口和业务接口分离，适配不同项目规范
+- 📊 **完整日志** - 详细的请求响应日志和性能监控
+- 🔧 **模块化设计** - 支持模块级和接口级的启用开关
+- 🎲 **MockJS 支持** - 强大的数据生成能力，支持各种数据类型
+- 💪 **TypeScript** - 完整的类型定义，提供良好的开发体验
 
 ## 📦 安装
 
@@ -31,22 +33,46 @@ pnpm add vite-plugin-mock-system --save-dev
 
 ## 🚀 快速开始
 
-### 1. 配置 Vite 插件
+### 1. 安装插件
 
-在 `vite.config.ts` 中添加插件：
+```bash
+npm install vite-plugin-mock-system --save-dev
+```
+
+### 2. 配置 Vite
+
+#### 基础配置（单文件模式）
 
 ```typescript
+// vite.config.ts
 import { defineConfig } from 'vite'
 import mockSystem from 'vite-plugin-mock-system'
 
 export default defineConfig({
   plugins: [
-    // 其他插件...
     mockSystem({
-      configPath: './mock.yml',  // Mock 配置文件路径
-      basePath: '/mock',         // API 基础路径
-      watch: true,               // 是否监听配置文件变化
-      enable: true               // 是否启用插件
+      configPath: './mock.yml',
+      basePath: '/mock',
+      enable: process.env.NODE_ENV === 'development'
+    })
+  ]
+})
+```
+
+#### 高级配置（目录模式 + 双路径系统）
+
+```typescript
+// vite.config.ts
+import { defineConfig } from 'vite'
+import mockSystem from 'vite-plugin-mock-system'
+
+export default defineConfig({
+  plugins: [
+    mockSystem({
+      configPath: './mock-configs',    // 配置目录
+      basePath: '/mock',               // 管理接口路径
+      apiBasePath: '/api',             // 业务接口路径
+      enable: process.env.NODE_ENV === 'development'
     })
   ]
 })
@@ -103,6 +129,63 @@ npm run dev
 现在你可以：
 - 访问 `http://localhost:5173/mock/user/profile` 获取模拟数据
 - 访问 `http://localhost:5173/mock` 打开可视化管理界面
+
+## 📝 配置文件
+
+### 配置模式
+
+插件支持两种配置模式：
+
+#### 1. 单文件模式（默认）
+
+创建 `mock.yml` 配置文件：
+
+#### 2. 目录模式
+
+创建 `mock-configs` 目录，每个模块一个配置文件：
+
+```
+mock-configs/
+├── main.yml      # 主配置文件（全局配置）
+├── user.yml      # 用户模块
+├── product.yml   # 商品模块
+└── order.yml     # 订单模块
+```
+
+**主配置文件示例 (main.yml)：**
+
+```yaml
+# 全局配置
+enable: true
+basePath: /mock
+
+# 基础模块（可以为空）
+modules: {}
+```
+
+**模块配置文件示例 (user.yml)：**
+
+```yaml
+# 用户模块配置
+enable: true
+basePath: /mock
+
+modules:
+  user:
+    enable: true
+    description: "用户管理模块"
+    apis:
+      "GET /user/profile":
+        enable: true
+        description: "获取用户信息"
+        response:
+          code: 100
+          msg: "success"
+          data:
+            "id": "@integer(1,1000)"
+            "name": "@cname"
+            "email": "@email"
+```
 
 ## 📖 配置文件详解
 
@@ -171,6 +254,56 @@ response:
 - 性能监控和错误追踪
 - 日志搜索和过滤
 
+## 🛣️ 双路径系统
+
+插件支持两套独立的路径系统：
+
+### 管理接口路径 (basePath)
+
+用于 Mock 系统的管理功能：
+
+- `/mock` - 可视化管理界面
+- `/mock/config` - 获取配置信息
+- `/mock/logs` - 查看请求日志
+- `/mock/test` - 接口测试工具
+
+### 业务接口路径 (apiBasePath)
+
+用于实际的 Mock API 接口：
+
+```typescript
+// 配置示例
+mockSystem({
+  basePath: '/mock',      // 管理接口：http://localhost:5173/mock
+  apiBasePath: '/api',    // 业务接口：http://localhost:5173/api/user/profile
+})
+```
+
+**适用场景：**
+- **pigx-ui 项目**：所有后端接口通过 `/api/*` 转发，设置 `apiBasePath: '/api'`
+- **其他项目**：可根据项目规范自定义路径前缀
+
+## 🎯 使用示例
+
+### 前端调用
+
+```typescript
+// 使用默认路径（basePath）
+const response = await fetch('/mock/demo/list')
+const data = await response.json()
+
+// 使用业务路径（apiBasePath）
+const apiResponse = await fetch('/api/user/profile')
+const userData = await apiResponse.json()
+
+// 创建新用户
+const createResponse = await fetch('/api/demo/create', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'John', email: 'john@example.com' })
+})
+```
+
 ## 🔌 API 接口
 
 插件提供以下管理接口：
@@ -218,8 +351,9 @@ Content-Type: application/json
 
 ```typescript
 interface ViteMockOptions {
-  configPath?: string;    // 配置文件路径，默认 './mock.yml'
-  basePath?: string;      // API 基础路径，默认 '/mock'
+  configPath?: string;    // 配置文件路径或目录路径，默认 './mock.yml'
+  basePath?: string;      // Mock 管理接口基础路径，默认 '/mock'
+  apiBasePath?: string;   // Mock 业务接口基础路径（可选）
   watch?: boolean;        // 是否监听配置文件，默认 true
   enable?: boolean;       // 是否启用插件，默认 true
 }

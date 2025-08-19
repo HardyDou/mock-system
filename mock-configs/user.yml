@@ -1,0 +1,55 @@
+# User 模块配置文件
+enable: true
+basePath: /mock
+
+modules:
+  user:
+    enable: true
+    description: "用户管理模块"
+    apis:
+      "GET /user/profile":
+        enable: true
+        description: "获取用户信息"
+        delay: 150
+        response:
+          code: 100
+          msg: "success"
+          data:
+            "id": "@integer(1,1000)"
+            "name": "@cname"
+            "email": "@email"
+            "avatar": "@image('200x200')"
+            "phone": "@phone"
+            "address": "@county(true)"
+            "createTime": "@datetime"
+            "lastLoginTime": "@datetime"
+            "role|1": ["admin", "user", "guest"]
+
+      "GET /user/list":
+        enable: true
+        description: "获取用户列表"
+        delay: 250
+        response:
+          code: 100
+          msg: "success"
+          "data|10-20":
+            - "id|+1": 1
+              "name": "@cname"
+              "email": "@email"
+              "avatar": "@image('100x100')"
+              "status|1": ["active", "inactive", "pending"]
+              "createTime": "@datetime"
+          pagination:
+            "total": "@integer(100,500)"
+            "current": 1
+            "pageSize": 20
+
+      "PUT /user/update":
+        enable: true
+        description: "更新用户信息"
+        delay: 200
+        response:
+          code: 100
+          msg: "更新成功"
+          data:
+            "updateTime": "@now"

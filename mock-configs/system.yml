@@ -1,0 +1,48 @@
+# System 模块配置文件
+enable: false
+
+modules:
+  system:
+    enable: true
+    description: "系统管理模块"
+    apis:
+      "GET /system/stats":
+        enable: true
+        description: "获取系统统计信息"
+        delay: 100
+        response:
+          code: 100
+          msg: "success"
+          data:
+            "userCount": "@integer(1000,10000)"
+            "apiCount": "@integer(50,200)"
+            "requestCount": "@integer(10000,100000)"
+            "errorRate": "@float(0,5,2,2)"
+            "avgResponseTime": "@integer(50,500)"
+            "uptime": "@integer(86400,2592000)"
+
+      "GET /system/logs":
+        enable: true
+        description: "获取系统日志"
+        delay: 300
+        response:
+          code: 100
+          msg: "success"
+          "data|20-50":
+            - "id": "@guid"
+              "level|1": ["info", "warn", "error", "debug"]
+              "message": "@sentence(5,15)"
+              "timestamp": "@datetime"
+              "source": "@word"
+              "userId": "@integer(1,1000)"
+
+      "POST /system/config":
+        enable: true
+        description: "更新系统配置"
+        delay: 200
+        response:
+          code: 100
+          msg: "配置更新成功"
+          data:
+            "updateTime": "@now"
+            "operator": "@cname"

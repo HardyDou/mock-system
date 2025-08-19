@@ -64,17 +64,30 @@ export const MockManager: React.FC<MockManagerProps> = ({ basePath = '/mock' }) 
   const testApi = async (values: any) => {
     setTestLoading(true);
     try {
-      const response = await fetch(`${basePath}/test`, {
-        method: 'POST',
+      const params = values.params ? JSON.parse(values.params) : {};
+      const method = selectedApi.method;
+      let url = selectedApi.fullPath;
+      let requestOptions: RequestInit = {
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          method: selectedApi.method,
-          path: selectedApi.path,
-          params: values.params ? JSON.parse(values.params) : {}
-        })
-      });
+      };
+
+      // 根据 HTTP 方法处理参数
+      if (['POST', 'PUT', 'PATCH'].includes(method)) {
+        // POST/PUT/PATCH 请求将参数放在请求体中
+        requestOptions.body = JSON.stringify(params);
+      } else if (['GET', 'DELETE'].includes(method) && Object.keys(params).length > 0) {
+        // GET/DELETE 请求将参数作为查询参数
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+          searchParams.append(key, String(value));
+        });
+        url += `?${searchParams.toString()}`;
+      }
+
+      const response = await fetch(url, requestOptions);
       const result = await response.json();
       setTestResult(result);
       message.success('测试完成');
@@ -105,12 +118,14 @@ export const MockManager: React.FC<MockManagerProps> = ({ basePath = '/mock' }) 
     Object.entries(config.modules).forEach(([moduleName, module]) => {
       Object.entries(module.apis).forEach(([apiKey, api]) => {
         const [method, path] = apiKey.split(' ');
+        // 使用 apiBasePath 构建业务接口路径，如果没有则使用 basePath
+        const apiBasePath = (config as any).apiBasePath || config.basePath || '/mock';
         apis.push({
           key: `${moduleName}-${apiKey}`,
           module: moduleName,
           method,
           path,
-          fullPath: `${config.basePath}${path}`,
+          fullPath: `${apiBasePath}${path}`,
           description: api.description,
           enable: api.enable,
           delay: api.delay,
