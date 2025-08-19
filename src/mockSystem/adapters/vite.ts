@@ -21,6 +21,15 @@ export function createViteMockPlugin(options: ViteMockOptions = {}): Plugin {
   return {
     name: 'vite-plugin-mock-system',
     
+    config(config) {
+      // 通过 define 将 basePath 注入到客户端代码中
+      if (!config.define) {
+        config.define = {};
+      }
+      config.define.__MOCK_SYSTEM_BASE_PATH__ = JSON.stringify(basePath);
+      config.define.__MOCK_SYSTEM_API_BASE_PATH__ = JSON.stringify(apiBasePath || basePath);
+    },
+    
     async buildStart() {
       if (!enable) {
         console.log('[MockSystem] 插件已禁用');

@@ -1,6 +1,6 @@
 {
   "name": "vite-plugin-mock-system",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A powerful Vite plugin for mock API with visual management interface",
   "type": "module",
   "main": "dist/vite-plugin-mockSystem.js",

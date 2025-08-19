@@ -118,8 +118,8 @@ export const MockManager: React.FC<MockManagerProps> = ({ basePath = '/mock' }) 
     Object.entries(config.modules).forEach(([moduleName, module]) => {
       Object.entries(module.apis).forEach(([apiKey, api]) => {
         const [method, path] = apiKey.split(' ');
-        // 使用 apiBasePath 构建业务接口路径，如果没有则使用 basePath
-        const apiBasePath = (config as any).apiBasePath || config.basePath || '/mock';
+        // 优先使用 vite 配置中的 base 路径，其次使用配置中的路径，最后使用默认路径
+        const apiBasePath = (config as any).base || (config as any).apiBasePath || '/mock';
         apis.push({
           key: `${moduleName}-${apiKey}`,
           module: moduleName,
