@@ -1,0 +1,66 @@
+# 开发相关文件
+.trae/
+.ai/
+api/
+src/App.tsx
+src/main.tsx
+src/index.css
+src/assets/
+src/components/
+src/hooks/
+src/pages/
+src/lib/
+src/vite-env.d.ts
+
+# 配置文件
+vite.config.ts
+tsconfig.json
+tailwind.config.js
+postcss.config.js
+eslint.config.js
+nodemon.json
+vercel.json
+index.html
+
+# 示例和文档
+requement.md
+mock.yml
+
+# 构建和依赖
+node_modules/
+dist/
+!dist/vite-plugin-mockSystem.js
+!dist/vite-plugin-mockSystem.d.ts
+
+# 版本控制
+.git/
+.gitignore
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 缓存
+.cache/
+.parcel-cache/
+
+# 测试
+coverage/
+
+# 临时文件
+*.tmp
+*.temp

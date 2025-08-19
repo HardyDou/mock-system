@@ -1,0 +1,146 @@
+# Mock System 配置文件
+# 全局配置
+enable: true
+basePath: /mock
+
+# 模块定义
+modules:
+  demo:
+    enable: true
+    description: "Demo模块接口示例"
+    apis:
+      "GET /demo/list":
+        enable: true
+        description: "获取Demo列表"
+        delay: 200
+        response:
+          code: 100
+          msg: "success"
+          "data|5-10":
+            - "id|+1": 1
+              "title": "@ctitle(5,10)"
+              "content": "@cparagraph(1,3)"
+              "createTime": "@datetime"
+              "status|1": ["active", "inactive"]
+      
+      "POST /demo/detail":
+        enable: true
+        description: "获取Demo详情"
+        delay: 100
+        response:
+          code: 100
+          msg: "success"
+          data:
+            "id": "@integer(1,1000)"
+            "title": "@ctitle(5,10)"
+            "content": "@cparagraph(3,6)"
+            "createTime": "@datetime"
+            "updateTime": "@datetime"
+            "author": "@cname"
+            "tags|1-3": ["@word"]
+
+      "POST /demo/create":
+        enable: true
+        description: "创建Demo"
+        delay: 300
+        response:
+          code: 100
+          msg: "创建成功"
+          data:
+            "id": "@integer(1000,9999)"
+            "createTime": "@now"
+      
+      "DELETE /demo/delete":
+        enable: true
+        description: "删除Demo（热更新测试）"
+        delay: 150
+        response:
+          code: 100
+          msg: "删除成功"
+          data:
+            "deleteTime": "@now"
+
+  user:
+    enable: true
+    description: "用户管理模块"
+    apis:
+      "GET /user/profile":
+        enable: true
+        description: "获取用户信息"
+        delay: 150
+        response:
+          code: 100
+          msg: "success"
+          data:
+            "id": "@integer(1,1000)"
+            "name": "@cname"
+            "email": "@email"
+            "avatar": "@image('200x200')"
+            "phone": "@phone"
+            "address": "@county(true)"
+            "createTime": "@datetime"
+            "lastLoginTime": "@datetime"
+            "role|1": ["admin", "user", "guest"]
+
+      "GET /user/list":
+        enable: true
+        description: "获取用户列表"
+        delay: 250
+        response:
+          code: 100
+          msg: "success"
+          "data|10-20":
+            - "id|+1": 1
+              "name": "@cname"
+              "email": "@email"
+              "avatar": "@image('100x100')"
+              "status|1": ["active", "inactive", "pending"]
+              "createTime": "@datetime"
+          pagination:
+            "total": "@integer(100,500)"
+            "current": 1
+            "pageSize": 20
+
+      "PUT /user/update":
+        enable: true
+        description: "更新用户信息"
+        delay: 200
+        response:
+          code: 100
+          msg: "更新成功"
+          data:
+            "updateTime": "@now"
+
+  system:
+    enable: true
+    description: "系统管理模块"
+    apis:
+      "GET /system/stats":
+        enable: true
+        description: "获取系统统计信息"
+        delay: 100
+        response:
+          code: 100
+          msg: "success"
+          data:
+            "userCount": "@integer(1000,10000)"
+            "apiCount": "@integer(50,200)"
+            "requestCount": "@integer(10000,100000)"
+            "errorRate": "@float(0,5,2,2)"
+            "avgResponseTime": "@integer(50,500)"
+            "uptime": "@integer(86400,2592000)"
+
+      "GET /system/logs":
+        enable: true
+        description: "获取系统日志"
+        delay: 300
+        response:
+          code: 100
+          msg: "success"
+          "data|20-50":
+            - "id": "@guid"
+              "level|1": ["info", "warn", "error", "debug"]
+              "message": "@sentence(5,15)"
+              "timestamp": "@datetime"
+              "source": "@word"
+              "userId": "@integer(1,1000)"
