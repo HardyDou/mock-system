@@ -1,6 +1,5 @@
 # Demo 模块配置文件
 enable: true
-basePath: /api1
 
 modules:
   demo:
