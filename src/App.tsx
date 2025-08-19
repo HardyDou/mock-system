@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Home from "@/pages/Home";
-import MockManager from "@/mockSystem/ui/MockManager";
+import MockManager from "@/pages/Apis";
 
 interface MockConfig {
   basePath?: string;
@@ -74,7 +74,6 @@ function AppWithDynamicRoutes() {
           path={`/${routePath}`} 
           element={<MockManager basePath={config.basePath} />} 
         />
-        <Route path="/other" element={<div className="text-center text-xl">Other Page - Coming Soon</div>} />
       </Routes>
     </Router>
   );

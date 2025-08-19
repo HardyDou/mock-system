@@ -1,8 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { Card, Table, Switch, Tag, Button, Space, Input, Modal, Form, Select, message, Tabs, Typography, Statistic, Row, Col } from 'antd';
 import { SearchOutlined, PlayCircleOutlined, HistoryOutlined, SettingOutlined, ReloadOutlined, DeleteOutlined } from '@ant-design/icons';
-import type { MockConfig, MockLog } from '../types';
-import type { TabsProps } from 'antd';
+import type { MockConfig, MockLog } from '../mockSystem/types';
 
 const { Search } = Input;
 const { Title, Text } = Typography;
@@ -12,7 +12,7 @@ interface MockManagerProps {
   basePath?: string;
 }
 
-export const MockManager: React.FC<MockManagerProps> = ({ basePath = '/mock' }) => {
+export const Apis: React.FC<MockManagerProps> = ({ basePath = '/mock' }) => {
   const [config, setConfig] = useState<MockConfig | null>(null);
   const [logs, setLogs] = useState<MockLog[]>([]);
   const [loading, setLoading] = useState(false);
@@ -454,4 +454,4 @@ export const MockManager: React.FC<MockManagerProps> = ({ basePath = '/mock' }) 
   );
 };
 
-export default MockManager;
+export default Apis;

@@ -1,10 +1,8 @@
-import { Link } from 'react-router-dom';
 import { Card, Button, Typography, Space, Row, Col } from 'antd';
 import { ApiOutlined, SettingOutlined, HistoryOutlined, PlayCircleOutlined } from '@ant-design/icons';
 
 const { Title, Paragraph } = Typography;
-
-export default function Home() {
+export default function Home({ basePath = '/mock' }: { basePath?: string }) {
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ textAlign: 'center', marginBottom: '48px' }}>
@@ -69,12 +67,14 @@ export default function Home() {
 
       <div style={{ textAlign: 'center', marginTop: '48px' }}>
         <Space size="large">
-          <Link to="/mock">
-            <Button type="primary" size="large" icon={<SettingOutlined />}>
-              进入 Mock 管理
-            </Button>
-          </Link>
-          <Button size="large" icon={<HistoryOutlined />}>
+          <Button type="primary" size="large" icon={<SettingOutlined />} onClick={() => {
+            window.location.href = `${basePath}/apis`
+          }}>
+            进入 Mock 管理
+          </Button>
+          <Button size="large" icon={<HistoryOutlined />} onClick={() => {
+            window.location.href = `${basePath}/docs`
+          }}>
             查看文档
           </Button>
         </Space>
