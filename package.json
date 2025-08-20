@@ -30,15 +30,15 @@
     "frontend",
     "testing"
   ],
-  "author": "Your Name <your.email@example.com>",
+  "author": "HardyDou <doouxiaoyu@163.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/mock-system.git"
+    "url": "https://github.com/HardyDou/mock-system.git"
   },
-  "homepage": "https://github.com/your-username/mock-system#readme",
+  "homepage": "https://github.com/HardyDou/mock-system#readme",
   "bugs": {
-    "url": "https://github.com/your-username/mock-system/issues"
+    "url": "https://github.com/HardyDou/mock-system/issues"
   },
   "scripts": {
     "client:dev": "vite",
